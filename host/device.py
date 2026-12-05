@@ -47,6 +47,7 @@ class Port:
     name: str
     instance: str
     revision: str
+    needs_probe: bool = False
 
 
 @dataclass(frozen=True)
@@ -56,20 +57,46 @@ class Snapshot:
     saved: Settings
 
 
+def _usb_string(path):
+    try:
+        return path.read_text().strip()
+    except FileNotFoundError:
+        return ""
+
+
+def _matches_settings_port(interface, parent, needs_probe):
+    if not needs_probe:
+        return True
+    # 1209:0001 is a shared test ID. Without strings, look for the CDC
+    # control interface of our composite device before probing the protocol.
+    return all((path / key).read_text().strip() == value for path, key, value in (
+        (parent, "bDeviceClass", "ef"), (parent, "bDeviceSubClass", "02"),
+        (parent, "bDeviceProtocol", "01"), (parent, "bNumInterfaces", "3"),
+        (interface, "bInterfaceNumber", "01"), (interface, "bInterfaceClass", "02"),
+        (interface, "bInterfaceSubClass", "02"), (interface, "bInterfaceProtocol", "00"),
+    ))
+
+
 def find_port():
     ports = []
     for tty in Path("/sys/class/tty").glob("ttyACM*"):
-        for parent in (tty / "device").resolve().parents:
+        interface = (tty / "device").resolve()
+        for parent in interface.parents:
             try:
-                if (parent / "idVendor").read_text().strip() != "1209":
-                    continue
-                if ((parent / "idProduct").read_text().strip() == "0001"
-                        and (parent / "manufacturer").read_text().strip() == "AMR14095"
-                        and (parent / "product").read_text().strip() == "AMR14095 Touchpad Mouse"):
+                vendor = (parent / "idVendor").read_text().strip()
+                if vendor != "1209" or (parent / "idProduct").read_text().strip() != "0001":
+                    break
+                manufacturer = _usb_string(parent / "manufacturer")
+                product = _usb_string(parent / "product")
+                if (manufacturer not in ("", "AMR14095") or
+                        product not in ("", "AMR14095 Touchpad Mouse")):
+                    break
+                needs_probe = not (manufacturer and product)
+                if _matches_settings_port(interface, parent, needs_probe):
                     instance = ":".join((str(parent), (parent / "busnum").read_text().strip(),
                                          (parent / "devnum").read_text().strip()))
                     ports.append(Port(f"/dev/{tty.name}", instance,
-                                      (parent / "bcdDevice").read_text().strip()))
+                                      (parent / "bcdDevice").read_text().strip(), needs_probe))
                 break
             except (FileNotFoundError, NotADirectoryError):
                 continue
@@ -117,6 +144,13 @@ def _exchange(fd, operation, settings):
     raise TimeoutError("设备没有回应设置请求。")
 
 
+def _read_settings(fd):
+    try:
+        return _exchange(fd, GET, Settings())
+    except TimeoutError:
+        return _exchange(fd, GET, Settings())
+
+
 def query(operation=GET, settings=Settings(), expected=None):
     port = find_port()
     if port is None or (expected is not None and expected != port):
@@ -138,11 +172,11 @@ def query(operation=GET, settings=Settings(), expected=None):
             termios.tcsetattr(fd, termios.TCSANOW, attr)
             termios.tcflush(fd, termios.TCIFLUSH)
             try:
-                try:
-                    status, active, saved = _exchange(fd, operation, settings)
-                except TimeoutError:
-                    if operation != GET:
-                        raise
+                if operation == GET:
+                    status, active, saved = _read_settings(fd)
+                else:
+                    if port.needs_probe and _read_settings(fd)[0] != 0:
+                        raise DeviceError("无法确认这个串口是 AMR14095 设置接口。")
                     status, active, saved = _exchange(fd, operation, settings)
             except TimeoutError:
                 termios.tcflush(fd, termios.TCOFLUSH)
