@@ -1,0 +1,11 @@
+# Generated outputs and downloaded dependencies
+/build/
+**/build/
+__pycache__/
+*.py[cod]
+
+# Local firmware backups, captures, and experimental research
+/backups/
+/logs/
+/research/
+*.log

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "buttons": {
+    "split_x": 923,
+    "deadband_x": 36,
+    "min_y": 935,
+    "lookback_ms": 1000,
+    "pending_ms": 150
+  },
+  "left": {
+    "log": "calibration/samples/timed-left.txt",
+    "samples": [
+      {
+        "capture": 5,
+        "raw": [
+          355,
+          1082
+        ],
+        "age_ms": 562.1
+      }
+    ]
+  },
+  "right": {
+    "log": "calibration/samples/timed-right.txt",
+    "samples": [
+      {
+        "capture": 7,
+        "raw": [
+          1499,
+          1061
+        ],
+        "age_ms": 472.31
+      },
+      {
+        "capture": 19,
+        "raw": [
+          1482,
+          1058
+        ],
+        "age_ms": 512.76
+      }
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "bounds": {
+    "x_min": 6,
+    "x_max": 1812,
+    "y_min": 0,
+    "y_max": 1234
+  },
+  "edges": {
+    "left": {
+      "logs": [
+        "calibration/samples/left.txt",
+        "calibration/samples/left-repeat.txt"
+      ],
+      "distinct_positions": 14,
+      "outer_samples": [
+        0,
+        5,
+        7,
+        8
+      ],
+      "observed_range": [
+        0,
+        169
+      ]
+    },
+    "right": {
+      "logs": [
+        "calibration/samples/right.txt"
+      ],
+      "distinct_positions": 27,
+      "outer_samples": [
+        1813,
+        1813,
+        1812,
+        1812,
+        1812,
+        1812,
+        1812
+      ],
+      "observed_range": [
+        1794,
+        1813
+      ]
+    },
+    "top": {
+      "logs": [
+        "calibration/samples/top.txt"
+      ],
+      "distinct_positions": 26,
+      "outer_samples": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "observed_range": [
+        0,
+        24
+      ]
+    },
+    "bottom": {
+      "logs": [
+        "calibration/samples/bottom.txt"
+      ],
+      "distinct_positions": 4,
+      "outer_samples": [
+        1234,
+        1234,
+        1234
+      ],
+      "observed_range": [
+        1234,
+        1234
+      ]
+    }
+  },
+  "center_check": {
+    "log": "calibration/samples/center.txt",
+    "samples": 40,
+    "raw": [
+      905.0,
+      662.5
+    ],
+    "normalized": [
+      0.49778516057585825,
+      0.536871961102107
+    ],
+    "offset_from_center": [
+      -0.0022148394241417457,
+      0.036871961102107
+    ],
+    "holds": [
+      {
+        "samples": 19,
+        "raw": [
+          906,
+          679
+        ],
+        "normalized": [
+          0.4983388704318937,
+          0.5502431118314425
+        ]
+      },
+      {
+        "samples": 21,
+        "raw": [
+          904,
+          646
+        ],
+        "normalized": [
+          0.49723145071982283,
+          0.5235008103727715
+        ]
+      }
+    ]
+  }
+}
